@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Г.П.К универсальный мессенджер</title>
+<style>
+:root{--acc:#7c3aed;--acc2:#9333ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f4f9;color:#1f1f2e}
+body.dark{background:#17171f;color:#f0f0f5}
+.top{position:fixed;top:0;left:0;right:0;height:56px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;z-index:60}
+.brand{font-weight:bold;font-size:16px;white-space:nowrap}
+.brand .z,.brand .n,.brand .r,.brand .k{font-weight:bold}
+.ico{background:rgba(255,255,255,.18);color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.ico:active{background:rgba(255,255,255,.35)}
+.spacer{flex:1}
+.dropdown{position:fixed;top:60px;right:10px;background:#fff;color:#222;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:70;overflow:hidden;min-width:190px}
+body.dark .dropdown{background:#2a2a3a;color:#f0f0f5}
+.dropdown button{display:block;width:100%;text-align:left;background:none;border:none;padding:12px 16px;font-size:15px;cursor:pointer;color:inherit}
+.dropdown button:hover{background:rgba(0,0,0,.06)}
+.authwrap{padding:90px 16px 20px;max-width:420px;margin:0 auto}
+.authcard{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 40px rgba(80,40,160,.15);text-align:center}
+body.dark .authcard{background:#24242f;box-shadow:none}
+.authlogo{font-weight:bold;font-size:19px;margin-bottom:6px}
+.authsub{font-size:13px;color:#888;margin-bottom:14px}
+input{width:100%;padding:12px;margin:6px 0;border:1.5px solid #ddd;border-radius:12px;font-size:15px;background:#fff;color:#222}
+body.dark input{background:#1b1b26;color:#f0f0f5;border-color:#444}
+.btn{background:var(--acc);color:#fff;border:none;padding:10px 14px;border-radius:12px;cursor:pointer;font-size:14px;margin:3px 3px 3px 0}
+.btn.gray{background:#8a8aa0}
+.btn.wide{width:100%;margin:6px 0 0}
+.hidden{display:none!important}
+#pageMain{padding-top:56px;padding-bottom:76px;min-height:100vh}
+.view{max-width:640px;margin:0 auto;padding:10px 10px 20px}
+.pagecard{background:#fff;border-radius:16px;padding:14px;margin:8px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+body.dark .pagecard{background:#24242f;box-shadow:none}
+h3{margin:6px 0 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;margin-bottom:6px}
+.chip{flex:none;padding:7px 14px;border-radius:20px;background:#e9e4fa;color:#4a3a6a;cursor:pointer;font-size:14px;border:none}
+body.dark .chip{background:#2e2e40;color:#cfc6f0}
+.chip.on{background:var(--acc);color:#fff}
+.searchbox{display:flex;align-items:center;background:#fff;border:1.5px solid #e2e2ea;border-radius:14px;padding:0 12px;margin-bottom:8px}
+body.dark .searchbox{background:#24242f;border-color:#3a3a4c}
+.searchbox input{border:none;margin:0}
+.crow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;margin:7px 0;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+body.dark .crow{background:#24242f;box-shadow:none}
+.crow:active{background:#efeafa}
+.crow .mid,.mrow .mid{flex:1;min-width:0}
+.name{font-weight:bold;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prev{font-size:13px;color:#8a8aa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .right{text-align:right;flex:none}
+.time{font-size:11px;color:#8a8aa0}
+.tag{font-size:10px;color:#fff;background:var(--acc);border-radius:8px;padding:2px 7px;display:inline-block;margin-top:4px}
+.tag.red{background:#e53935}
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:bold}
+.avatar.sm{width:34px;height:34px;font-size:14px}
+.avatar.lg{width:84px;height:84px;font-size:32px}
+.empty{text-align:center;color:#8a8aa0;padding:30px 10px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#fff;border-top:1px solid #e4e4ec;display:flex;z-index:55}
+body.dark .bottomnav{background:#20202b;border-top-color:#33334a}
+.bottomnav button{flex:1;background:none;border:none;cursor:pointer;color:#8a8aa0;font-size:11px;padding-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottomnav button .ni{font-size:21px;line-height:1}
+.bottomnav button.on{color:var(--acc);font-weight:bold}
+.chatview{position:fixed;inset:0;background:#f4f4f9;z-index:80;display:flex;flex-direction:column}
+body.dark .chatview{background:#17171f}
+.chathead{height:58px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;display:flex;align-items:center;gap:10px;padding:0 10px;flex:none}
+.chathead .back{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:0 4px}
+.chathead .t{flex:1;min-width:0}
+.chathead .t .n1{font-weight:bold;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chathead .t .n2{font-size:12px;opacity:.85}
+.iconbtn{background:rgba(255,255,255,.18);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;flex:none}
+.pinbar{background:#fff7e6;border-bottom:1px solid #f0e0b0;padding:7px 12px;font-size:13px;color:#7a5b00;display:flex;gap:8px;align-items:center}
+body.dark .pinbar{background:#3a3222;color:#ffd97a;border-bottom-color:#4a4030}
+.pinbar .pt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msglist{flex:1;overflow-y:auto;padding:12px 10px}
+.mwrap{display:flex;gap:8px;margin:8px 0;align-items:flex-end}
+.mwrap.mine{flex-direction:row-reverse}
+.bubble{max-width:78%;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;position:relative;word-break:break-word}
+body.dark .bubble{background:#2a2a3a;box-shadow:none}
+.mwrap.mine .bubble{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.bubble .who{font-size:12px;font-weight:bold;color:var(--acc);margin-bottom:2px}
+.mwrap.mine .bubble .who{color:#fff;opacity:.9}
+.bubble .meta{font-size:10px;opacity:.6;text-align:right;margin-top:2px}
+.bubble img.photo{max-width:220px;width:100%;border-radius:10px;display:block;margin-top:4px}
+.bubble .stk{font-size:52px;line-height:1.1;display:block}
+.quote{background:rgba(0,0,0,.07);border-left:3px solid currentColor;border-radius:6px;padding:4px 8px;font-size:12px;margin-bottom:4px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fwdline{font-size:11px;opacity:.7;margin-bottom:3px}
+.rxrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.rxpill{background:rgba(0,0,0,.08);border-radius:12px;padding:2px 8px;font-size:12px;cursor:pointer}
+.mwrap.mine .rxpill{background:rgba(255,255,255,.25)}
+.editline{font-size:10px;opacity:.55;margin-top:2px}
+.inputbar{flex:none;background:#fff;border-top:1px solid #e4e4ec;display:flex;align-items:center;gap:6px;padding:8px 10px}
+body.dark .inputbar{background:#24242f;border-top-color:#33334a}
+.inputbar input{flex:1;margin:0;border-radius:20px}
+.inputbar .act,.replybar .act{background:none;border:none;font-size:22px;cursor:pointer;padding:4px}
+.sendbtn{background:var(--acc);border:none;color:#fff;width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer;flex:none}
+.stpanel{position:absolute;bottom:66px;left:10px;right:10px;background:#fff;border-radius:14px;padding:10px;display:none;flex-wrap:wrap;gap:6px;box-shadow:0 -4px 24px rgba(0,0,0,.2);z-index:5}
+body.dark .stpanel{background:#2a2a3a}
+.stpanel button{background:#f2eefb;border:none;border-radius:10px;font-size:26px;padding:6px 10px;cursor:pointer}
+.replybar{flex:none;background:#efe9fb;padding:6px 12px;font-size:13px;display:flex;align-items:center;gap:8px;border-top:1px solid #e0d5f5}
+body.dark .replybar{background:#2e2a40;border-top-color:#3a3a4c}
+.replybar .rt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:13px;color:#8a8aa0;text-align:center;padding:10px}
+.overlay{position:fixed;inset:0;background:rgba(20,10,40,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;max-height:85vh;overflow-y:auto}
+body.dark .card{background:#2a2a3a}
+.card h4{margin:0 0 10px}
+.checkline{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.checkline input{width:auto;margin:0}
+.ctx{position:fixed;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:100;overflow:hidden;min-width:190px;padding:4px}
+.ctx button{display:block;width:100%;text-align:left;background:none;border:none;padding:11px 14px;font-size:14px;cursor:pointer;color:inherit;border-radius:10px}
+.ctx button:hover{background:rgba(0,0,0,.06)}
+.ctx button.red{color:#e53935}
+.rxpick{display:flex;gap:4px;padding:6px}
+.rxpick button{width:auto;padding:4px 8px;font-size:22px}
+.mrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin:7px 0;flex-wrap:wrap}
+body.dark .mrow{background:#24242f}
+.bigline{height:2px;background:#d8d8e2;margin:16px 0 10px;border-radius:2px}
+body.dark .bigline{background:#3a3a4a}
+.sechead{font-weight:700;font-size:15px;margin:2px 2px 8px}
+.oktag{font-size:12px}
+.pidline{font-size:12px;color:#8a8aa0}
+@media(min-width:768px){.view,.authwrap{max-width:680px}}
+</style>
+</head>
+<body>
+
+<div class="top" id="appTop">
+  <button class="ico" id="infoBtn" onclick="toggleInfo()">i</button>
+  <div class="brand">Г.П.К <span class="z">Z</span><span class="n">N</span><span class="r">R</span><span class="k">K</span></div>
+  <div class="spacer"></div>
+  <button class="ico hidden" id="btnNew" onclick="toggleNewMenu(event)">＋</button>
+</div>
+<div id="newMenu" class="dropdown hidden">
+  <button onclick="showCreate('chat')">💬 Новый чат</button>
+  <button onclick="showCreate('channel')">📣 Новый канал</button>
+</div>
+
+<div class="authwrap" id="pageLogin">
+  <div class="authcard">
+    <div class="authlogo">Г.П.К универсальный мессенджер</div>
+    <div class="authsub">Для участников Z.N.R.K</div>
+    <input id="loginName" placeholder="Имя">
+    <input id="loginPass" type="password" placeholder="Пароль">
+    <button class="btn wide" onclick="doLogin()">Войти</button>
+    <button class="btn wide" style="background:#2e9e5b;margin-top:8px" onclick="doRegister()">Создать аккаунт</button>
+  </div>
+</div>
+
+<div class="authwrap hidden" id="pageInfo">
+  <div class="authcard"><div class="authsub">Пока что недоступно в новом обновлении</div></div>
+</div>
+
+<div id="pageMain" class="hidden">
+  <div id="viewchats" class="view">
+    <div class="chips" id="folderChips"></div>
+    <div class="searchbox"><input id="searchInput" placeholder="Поиск чатов" oninput="renderChats()"></div>
+    <div id="chatList"></div>
+    <div class="bigline"></div>
+    <div class="sechead">📣 Каналы</div>
+    <div id="chanList"></div>
+  </div>
+
+  <div id="viewcontacts" class="view hidden">
+    <div id="contactList"></div>
+  </div>
+
+  <div id="viewfeed" class="view hidden">
+    <div id="feedList"></div>
+  </div>
+
+  <div id="viewprofile" class="view hidden"></div>
+
+  <nav class="bottomnav" id="bottomNav">
+    <button data-t="chats" class="on" onclick="switchTab('chats')"><span class="ni">💬</span>Чаты</button>
+    <button data-t="contacts" onclick="switchTab('contacts')"><span class="ni">👥</span>Контакты</button>
+    <button data-t="feed" onclick="switchTab('feed')"><span class="ni">📰</span>Лента</button>
+    <button data-t="profile" onclick="switchTab('profile')"><span class="ni">👤</span>Профиль</button>
+  </nav>
+</div>
+
+<div id="chatView" class="chatview hidden">
+  <div class="chathead">
+    <button class="back" onclick="closeChat()">←</button>
+    <div id="chatHeadMid" class="t"></div>
+    <button class="iconbtn hidden" id="chatEditBtn" title="Редактировать" onclick="openEdit()">✎</button>
+  </div>
+  <div id="pinBar" class="pinbar hidden"></div>
+  <div class="msglist" id="msgList"></div>
+  <div id="replyBar" class="replybar hidden"><span class="rt" id="replyText"></span><button class="act" onclick="cancelReply()">✕</button></div>
+  <div id="editBar" class="replybar hidden"><span class="rt">Правка сообщения:</span><button class="act" onclick="cancelEditMsg()">✕</button></div>
+  <div style="position:relative">
+    <div class="stpanel" id="stickerPanel"></div>
+    <div class="inputbar" id="chatInputWrap">
+      <input type="file" id="photoPick" accept="image/*" style="display:none" onchange="sendPhoto(this.files[0])">
+      <button class="act" title="Фото" onclick="document.getElementById('photoPick').click()">📷</button>
+      <button class="act" title="Стикеры" onclick="toggleStickers()">😀</button>
+      <input id="msgText" placeholder="Сообщение" onkeydown="if(event.key==='Enter')onSend()">
+      <button class="sendbtn" onclick="onSend()">➤</button>
+    </div>
+  </div>
+  <div class="note hidden" id="chatNote"></div>
+</div>
+
+<div id="createForm" class="overlay hidden"><div class="card">
+  <h4 id="createTitle">Новый чат</h4>
+  <input id="newName" placeholder="Название">
+  <p style="font-size:13px;color:#888">Выберите участников:</p>
+  <input id="memberSearch" placeholder="Поиск по имени или ID" oninput="filterMemberList('create')">
+  <div id="memberChecks"></div>
+  <button class="btn" onclick="createItem()">Создать</button>
+  <button class="btn gray" onclick="closeOverlay('createForm')">Отмена</button>
+</div></div>
+
+<div id="editForm" class="overlay hidden"><div class="card">
+  <h4 id="editTitle">Редактировать</h4>
+  <p style="font-size:13px;color:#888;margin:0">Название:</p>
+  <input id="editName">
+  <p style="font-size:13px;color:#888;margin:8px 0 2px">Картинка:</p>
+  <div id="editPicPrev"></div>
+  <input type="file" id="editPicPick" accept="image/*" style="display:none" onchange="editPic(this.files[0])">
+  <button class="btn" onclick="document.getElementById('editPicPick').click()">Выбрать картинку</button>
+  <p style="font-size:13px;color:#888;margin:8px 0 2px">Участники:</p>
+  <input id="editSearch" placeholder="Поиск по имени или ID" oninput="filterMemberList('edit')">
+  <div id="editChecks"></div>
+  <button class="btn gray hidden" id="btnConfirm" onclick="toggleConfirm()"></button>
+  <button class="btn" onclick="saveEdit()">Сохранить</button>
+  <button class="btn gray" onclick="closeOverlay('editForm')">Отмена</button>
+  <button class="btn wide" style="background:#e53935" onclick="removeItem(editId)">✕ Удалить</button>
+</div></div>
+
+<div id="fwdOverlay" class="overlay hidden"><div class="card">
+  <h4>Переслать в…</h4>
+  <div id="fwdList"></div>
+  <button class="btn gray wide" onclick="closeOverlay('fwdOverlay')">Отмена</button>
+</div></div>
+
+<script>
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Не удалось сохранить данные: память браузера переполнена. Удалите старые сообщения или фото.')}}
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+function nickOf(l){return users[l]?users[l].nick:l}
+
+var users=load('gpk_users',{});
+var chats=load('gpk_chats',[]);
+var msgs=load('gpk_msgs',{});
+var cur=localStorage.getItem('gpk_cur')||'';
+
+Object.keys(users).forEach(function(u){
+  if(!users[u].pid)users[u].pid='GPK-'+Math.floor(1000+Math.random()*9000);
+  if(!users[u].nick)users[u].nick=u;
+  if(!users[u].contacts)users[u].contacts=[];
+  if(!users[u].blocked)users[u].blocked=[];
+});
+if(users['Админ-тест ГПК']){
+  delete users['Админ-тест ГПК'];
+  Object.keys(users).forEach(function(u){
+    var a=users[u].contacts||[],p=a.indexOf('Админ-тест ГПК');
+    if(p>=0)a.splice(p,1);
+  });
+  chats=chats.filter(function(c){return !c.creator||c.creator!=='Админ-тест ГПК'});
+  chats.forEach(function(c){var m=c.members||[],p=m.indexOf('Админ-тест ГПК');if(p>=0)m.splice(p,1)});
+  Object.keys(msgs).forEach(function(id){
+    var still=false;chats.forEach(function(c){if(String(c.id)===String(id))still=true});
+    if(!still)delete msgs[id];
+  });
+}
+
+if(users['Tesst Г.П.К']&&!users['Tesst Г.П.К'].passReset){
+  users['Tesst Г.П.К'].pass=hashP('gpk2026');
+  users['Tesst Г.П.К'].passReset=true;
+  save('gpk_users',users);
+}
+function isAdmin(){return !!cur&&!!users[cur]&&users[cur].pid==='GPK-9757'}
+chats=chats.filter(function(c){return c&&c.id&&c.type});
+chats.forEach(function(c){
+  if(!Array.isArray(c.members))c.members=[];
+  if(c.type!=='personal'&&!c.name)c.name='Без названия';
+  if(!msgs[c.id])msgs[c.id]=[];
+});
+
+var openId=null,folder='all',replyTarget=null,editMsgIdx=-1,fwdIdx=-1,editId=null;
+var myRows=[],findRows=[],createPool=[],editPool=[],pendingRows=[],adminRows=[];
+
+function contactsOf(u){return users[u]&&users[u].contacts?users[u].contacts:[]}
+function blockedOf(u){return users[u]&&users[u].blocked?users[u].blocked:[]}
+function inContacts(u){return !!cur&&contactsOf(cur).indexOf(u)>=0}
+function iBlocked(u){return !!cur&&blockedOf(cur).indexOf(u)>=0}
+function blockedMe(u){return !!u&&!!users[u]&&blockedOf(u).indexOf(cur)>=0}
+function canPersonalChat(u){return !iBlocked(u)&&!blockedMe(u)}
+
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxWOo64N_hefzJF5QvxvACiesg5NiQBAGqwPky8qgBLXvxkZdDcgyleyzmJvLGaSqzflA/exec';
+function gpkJsonp(params,cbName){
+  var s=document.createElement('script');
+  var parts=['callback='+cbName];
+  Object.keys(params).forEach(function(k){parts.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k]))});
+  s.src=SCRIPT_URL+'?'+parts.join('&');
+  s.onerror=function(){alert('Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.')};
+  document.body.appendChild(s);
+  setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},20000);
+}
+
+function ensureUser(n){
+  if(!users[n])users[n]={nick:n,contacts:[],blocked:[]};
+  if(!users[n].contacts)users[n].contacts=[];
+  if(!users[n].blocked)users[n].blocked=[];
+}
+function hashP(x){var h=5381,i;for(i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
+function doLogin(){
+  var name=document.getElementById('loginName').value.trim();
+  var pw=document.getElementById('loginPass').value;
+  if(!name){alert('Введите имя');return}
+  var u=users[name];
+  if(!u){alert('Такого аккаунта нет. Нажмите «Создать аккаунт».');return}
+  if(!u.pass){
+    var p1=prompt('У этого аккаунта ещё нет пароля. Придумайте пароль (минимум 4 символа) — он защитит вход:');
+    if(p1===null)return;
+    if(!p1||p1.length<4){alert('Пароль слишком короткий — минимум 4 символа.');return}
+    u.pass=hashP(p1);save('gpk_users',users);
+  }else{
+    if(hashP(pw)!==u.pass){alert('Неверный пароль');return}
+  }
+  cur=name;localStorage.setItem('gpk_cur',cur);showMain();
+}
+function doRegister(){
+  var name=document.getElementById('loginName').value.trim();
+  var pw=document.getElementById('loginPass').value;
+  if(!name){alert('Введите имя');return}
+  if(users[name]){alert('Аккаунт с таким именем уже есть. Введите его пароль и нажмите «Войти».');return}
+  if(!pw||pw.length<4){alert('Придумайте пароль — минимум 4 символа.');return}
+  ensureUser(name);users[name].pass=hashP(pw);
+  save('gpk_users',users);
+  cur=name;localStorage.setItem('gpk_cur',cur);showMain();
+}
+var switchRows=[];
+function isAdminName(u){return !!users[u]&&users[u].pid==='GPK-9757'}
+function adminBadge(u){return isAdminName(u)?' <span class="tag red">Админ</span>':''}
+function grantAdmin(){
+  var v=(document.getElementById('adminIdInput').value||'').trim();
+  if(v!=='GPK-9757'){alert('Неверный ID админа. Права не выданы.');return}
+  users[cur].pid='GPK-9757';save('gpk_users',users);
+  renderProfile();alert('Права админа получены — открой «Ленту»');
+}
+function switchAccount(i){
+  var name=switchRows[i];if(!name)return;
+  var u=users[name];
+  if(u.pass){
+    var p=prompt('Введите пароль от «'+name+'»:');
+    if(p===null)return;
+    if(hashP(p)!==u.pass){alert('Неверный пароль');return}
+  }
+  cur=name;localStorage.setItem('gpk_cur',cur);
+  closeChat();showMain();
+}
+function logout(){
+  cur='';localStorage.removeItem('gpk_cur');
+  closeChat();closeCtx();
+  ['createForm','editForm','fwdOverlay'].forEach(function(id){document.getElementById(id).classList.add('hidden')});
+  document.getElementById('newMenu').classList.add('hidden');
+  document.getElementById('pageMain').classList.add('hidden');
+  document.getElementById('pageLogin').classList.remove('hidden');
+  document.getElementById('btnNew').classList.add('hidden');
+  applyTheme();
+}
+
+var THEMES={
+ orange:{acc:'#e67e22',acc2:'#f39c12',z:'#ff9800',n:'#2196f3',r:'#ffe000',k:'#ff3333',label:'Мандарин'},
+ blue:{acc:'#2563eb',acc2:'#3b82f6',z:'#4fc3f7',n:'#ffd54f',r:'#80d8ff',k:'#ff8a80',label:'Море'},
+ yellow:{acc:'#eab308',acc2:'#facc15',z:'#f57f17',n:'#0277bd',r:'#33691e',k:'#e53935',label:'Лимонад'},
+ red:{acc:'#dc2626',acc2:'#ef4444',z:'#ff8a80',n:'#ffd180',r:'#ffc107',k:'#ff6f00',label:'Мак'}
+};
+function applyTheme(){
+  var t=(cur&&users[cur]&&users[cur].theme)?users[cur].theme:'orange';
+  var th=THEMES[t]||THEMES.orange;
+  document.documentElement.style.setProperty('--acc',th.acc);
+  document.documentElement.style.setProperty('--acc2',th.acc2);
+  ['z','n','r','k'].forEach(function(l){
+    Array.prototype.forEach.call(document.querySelectorAll('.brand .'+l+',.authlogo .'+l),function(s){s.style.color=th[l]});
+  });
+  document.body.classList.toggle('dark',!!(cur&&users[cur]&&users[cur].mode==='dark'));
+}
+function setTheme(t){
+  if(!cur||!users[cur])return;
+  users[cur].theme=t;save('gpk_users',users);applyTheme();renderProfile();
+}
+function setMode(m){
+  if(!cur||!users[cur])return;
+  users[cur].mode=m;save('gpk_users',users);applyTheme();renderProfile();
+}
+
+function toggleInfo(){
+  var info=document.getElementById('pageInfo'),login=document.getElementById('pageLogin'),main=document.getElementById('pageMain');
+  var btn=document.getElementById('infoBtn');
+  if(info.classList.contains('hidden')){
+    info.classList.remove('hidden');login.classList.add('hidden');main.classList.add('hidden');
+    document.getElementById('btnNew').classList.add('hidden');
+    btn.textContent='✕';
+  }else{
+    info.classList.add('hidden');btn.textContent='i';
+    if(cur){main.classList.remove('hidden');document.getElementById('btnNew').classList.remove('hidden')}
+    else{login.classList.remove('hidden')}
+  }
+}
+function toggleNewMenu(e){
+  if(e)e.stopPropagation();
+  document.getElementById('newMenu').classList.toggle('hidden');
+}
+document.addEventListener('click',function(e){
+  var m=document.getElementById('newMenu');
+  if(m&&!m.classList.contains('hidden')&&!m.contains(e.target)&&e.target.id!=='btnNew')m.classList.add('hidden');
+  var c=document.getElementById('ctx');
+  if(c&&!c.contains(e.target))c.remove();
+});
+
+function showMain(){
+  document.getElementById('pageLogin').classList.add('hidden');
+  document.getElementById('pageInfo').classList.add('hidden');
+  document.getElementById('pageMain').classList.remove('hidden');
+  document.getElementById('btnNew').classList.remove('hidden');
+  document.getElementById('infoBtn').textContent='i';
+  applyTheme();switchTab('chats');
+}
+function switchTab(t){
+  ['chats','feed','contacts','profile'].forEach(function(x){
+    document.getElementById('view'+x).classList.toggle('hidden',x!==t);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.bottomnav button'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-t')===t);
+  });
+  if(t==='chats')renderChats();
+  if(t==='contacts')renderContacts();
+  if(t==='feed')renderFeed();
+  if(t==='profile')renderProfile();
+}
+
+function hueOf(name){var h=0,i;for(i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))%360;return h}
+function circleHtml(name,cls){
+  return '<span class="avatar '+cls+'" style="background:hsl('+hueOf(name)+',62%,52%)">'+esc(name.charAt(0).toUpperCase())+'</span>';
+}
+function userAvatarHtml(u,cls){
+  var rec=users[u];
+  if(rec&&rec.avatar)return '<img class="avatar '+cls+'" src="'+rec.avatar+'">';
+  return circleHtml(nickOf(u),cls);
+}
+function otherMember(c){
+  var o=null;
+  (c.members||[]).forEach(function(m){if(m!==cur)o=m});
+  return o;
+}
+function chatName(c){
+  if(c.type==='personal'){var o=otherMember(c);return o?nickOf(o):'Личный чат'}
+  return c.name;
+}
+function chatAvatarHtml(c,cls){
+  if(c.type==='personal'){
+    var o=otherMember(c);
+    if(o){var rec=users[o];
+      if(rec&&rec.avatar)return '<img class="avatar '+cls+'" src="'+rec.avatar+'">';
+      return circleHtml(nickOf(o),cls);}
+    return '<span class="avatar '+cls+'" style="background:#b0b0c0">👤</span>';
+  }
+  if(c.pic)return '<img class="avatar '+cls+'" src="'+c.pic+'">';
+  var ico=c.type==='channel'?'📣':'💬';
+  return '<span class="avatar '+cls+'" style="background:hsl('+hueOf(c.name||'?')+',62%,52%)">'+ico+'</span>';
+}
+
+var FOLDERS=[{k:'all',n:'Все'},{k:'personal',n:'Личные'},{k:'chat',n:'Группы'}];
+function renderFolders(){
+  var box=document.getElementById('folderChips');box.innerHTML='';
+  FOLDERS.forEach(function(f){
+    box.innerHTML+='<button class="chip '+(folder===f.k?'on':'')+'" onclick="folder=\''+f.k+'\';renderChats()">'+f.n+'</button>';
+  });
+}
+function previewOf(m){
+  if(!m)return 'Нет сообщений';
+  if(m.img)return '📷 Фото';
+  if(m.sticker)return 'Стикер '+m.sticker;
+  return m.text;
+}
+function timeOf(m){
+  if(!m||!m.ts)return '';
+  var d=new Date(m.ts);
+  return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+}
+function renderChats(){
+  if(!cur)return;
+  renderFolders();
+  var box=document.getElementById('chatList');box.innerHTML='';
+  var q=(document.getElementById('searchInput').value||'').toLowerCase();
+  var mine=chats.filter(function(c){
+    if((c.members||[]).indexOf(cur)<0)return false;
+    if(c.type==='channel')return false;
+    if(c.type==='personal'){var o=otherMember(c);if(!o||!inContacts(o))return false}
+    if(folder==='personal')return c.type==='personal';
+    if(folder==='chat')return c.type==='chat';
+    return true;
+  });
+  if(q)mine=mine.filter(function(c){return chatName(c).toLowerCase().indexOf(q)>=0});
+  if(!mine.length){
+    box.innerHTML='<div class="empty">Пока нет чатов.<br>Добавьте людей на вкладке «Контакты», затем нажмите ＋ вверху, чтобы создать чат.</div>';
+  }
+  mine.forEach(function(c){
+    var last=(msgs[c.id]||[]).slice(-1)[0];
+    var prev=previewOf(last);
+    var who=last&&last.from===cur?'Вы: ':'';
+    box.innerHTML+='<div class="crow" onclick="openChat('+c.id+')">'+
+      chatAvatarHtml(c,'')+
+      '<div class="mid"><div class="name">'+esc(chatName(c))+'</div>'+
+      '<div class="prev">'+esc(who+prev)+'</div></div>'+
+      '<div class="right"><div class="time">'+timeOf(last)+'</div></div></div>';
+  });
+  var cb=document.getElementById('chanList');
+  if(cb){
+    cb.innerHTML='';
+    var chans=chats.filter(function(c){return c.type==='channel'&&(c.members||[]).indexOf(cur)>=0});
+    if(q)chans=chans.filter(function(c){return (c.name||'').toLowerCase().indexOf(q)>=0});
+    if(!chans.length){
+      cb.innerHTML='<div class="empty" style="border:0">Каналов пока нет.<br>Нажмите ＋ вверху → «📣 Новый канал».</div>';
+    }
+    chans.forEach(function(c){
+      var last=(msgs[c.id]||[]).slice(-1)[0];
+      var prev=previewOf(last);
+      var who=last&&last.from===cur?'Вы: ':'';
+      var mark=c.confirmed?' <span class="oktag">✅</span>':(c.pending?' <span class="oktag">⏳</span>':'');
+      if(c.blocked)mark+=' <span class="tag red">⛔ заблокирован</span>';
+      cb.innerHTML+='<div class="crow" onclick="openChat('+c.id+')">'+
+        chatAvatarHtml(c,'')+
+        '<div class="mid"><div class="name">'+esc(c.name||'Канал')+mark+'</div>'+
+        '<div class="prev">'+esc(who+prev)+'</div></div>'+
+        '<div class="right"><div class="time">'+timeOf(last)+'</div>'+
+        '<span class="tag">канал</span>'+
+        '</div></div>';
+    });
+  }
+}
+
+var GAMES_2026=[
+  ['GTA 6','Rockstar','вышла 19 ноября'],
+  ['Resident Evil Requiem','Capcom','вышла'],
+  ['Nioh 3','Team Ninja','вышла'],
+  ['Yakuza Kiwami 3','Ryu Ga Gotoku Studio','вышла'],
+  ['Marathon','Bungie','вышла, идёт сезон «Симбиоз»'],
+  ['Crimson Desert','Pearl Abyss','вышла'],
+  ['007 First Light','IO Interactive','вышла'],
+  ['Pragmata','Capcom','вышла'],
+  ['Forza Horizon 6','Playground Games','вышла'],
+  ['Dawn of War IV','King Art Games','вышла'],
+  ['Silksong: Sea of Sorrow','Team Cherry','дополнение вышло']
+];
+var HOT_2026=[
+  ['Лусия из GTA 6','Фанаты влюбились в главную героиню GTA 6 сильнее, чем ожидали сами Rockstar'],
+  ['Игра года — не GTA 6','Японские разработчики отдали свою «игру года» другой игре'],
+  ['PS5 без интернета','Игрок запускал консоль без сети так долго, что слетела лицензия'],
+  ['Сезон «Симбиоз» в Marathon','Обновление подняло интерес к игре после релиза'],
+  ['ИИ и игровые студии','Тим Суини (Epic) предупредил: ИИ уже меняет найм в студиях']
+];
+var CINEMA_2026=[
+  ['«Мстители: Доктор Дум»','Миллиард долларов за шесть дней проката'],
+  ['The Legend of Zelda','Первый трейлер экранизации: «Добро пожаловать в Хайрул»'],
+  ['Cyberpunk: антология','Аниме-антология по миру Найт-Сити от разных студий'],
+  ['«Чёрный клевер»','Анонсирован финальный сезон аниме — история Асты завершается']
+];
+function myChannel(id){var c=chatOf(id);return !!c&&(c.members||[]).indexOf(cur)>=0}
+function renderFeed(){
+  if(!cur)return;
+  var box=document.getElementById('feedList');if(!box)return;
+  box.innerHTML='';
+  pendingRows=[];
+  if(isAdmin()){
+    var reqs=chats.filter(function(c){return c.type==='channel'&&c.pending&&!c.confirmed});
+    box.innerHTML+='<div class="sechead">🗂 Заявки на подтверждение каналов</div>';
+    if(!reqs.length)box.innerHTML+='<div class="empty">Новых заявок нет.</div>';
+    reqs.forEach(function(c,i){
+      pendingRows.push(c.id);
+      box.innerHTML+='<div class="mrow">'+chatAvatarHtml(c,'')+
+        '<div class="mid"><div class="name">'+esc(c.name||'Канал')+'</div>'+
+        '<div class="pidline">Создал: '+esc(nickOf(c.creator||''))+adminBadge(c.creator||'')+'</div></div>'+
+        '<button class="btn" onclick="approveChannel('+i+')">✅ Одобрить</button>'+
+        '<button class="btn" style="background:#e53935" onclick="rejectChannel('+i+')">❌ Отклонить</button></div>';
+    });
+    box.innerHTML+='<div class="bigline"></div>';
+    adminRows=[];
+    var allch=chats.filter(function(c){return c.type==='channel'});
+    box.innerHTML+='<div class="sechead">🛡 Управление каналами</div>';
+    if(!allch.length)box.innerHTML+='<div class="empty">Каналов пока нет.</div>';
+    allch.forEach(function(c,i){
+      adminRows.push(c.id);
+      var st=c.blocked?'<span class="tag red">⛔ заблокирован</span>':(c.confirmed?'<span class="tag">✅ подтверждён</span>':'<span class="tag">не подтверждён</span>');
+      box.innerHTML+='<div class="mrow">'+chatAvatarHtml(c,'')+
+        '<div class="mid"><div class="name">'+esc(c.name||'Канал')+'</div>'+
+        '<div class="pidline">Создал: '+esc(nickOf(c.creator||''))+adminBadge(c.creator||'')+'</div></div>'+st+
+        (c.blocked?'<button class="btn" onclick="unblockChannel('+i+')">🔓 Разблокировать</button>':'<button class="btn" style="background:#e53935" onclick="blockChannel('+i+')">⛔ Заблокировать</button>')+'</div>';
+    });
+    box.innerHTML+='<div class="bigline"></div>';
+  }
+  var items=[];
+  chats.forEach(function(c){
+    if(c.type!=='channel'||!c.confirmed||c.pending||c.blocked)return;
+    (msgs[c.id]||[]).slice(-30).forEach(function(m){
+      if(!feedPass(m))return;
+      items.push({c:c,m:m});
+    });
+  });
+  items.sort(function(a,b){return (b.m.ts||0)-(a.m.ts||0)});
+  box.innerHTML+='<div class="sechead">📰 Новости</div>';
+  if(!items.length){
+    box.innerHTML+='<div class="empty">Новостей пока нет.<br>Сюда попадают посты подтверждённых каналов, в которых больше 25 букв и нет 18+ и 16+ контента.</div>';
+  } else {
+    items.forEach(function(it){
+      var m=it.m;
+      var who=(m.from===cur?'Вы: ':nickOf(m.from)+': ');
+      box.innerHTML+='<div class="crow" onclick="if(myChannel('+it.c.id+'))openChat('+it.c.id+')">'+
+        chatAvatarHtml(it.c,'')+
+        '<div class="mid"><div class="name">'+esc(it.c.name||'Канал')+' <span class="oktag">✅</span></div>'+
+        '<div class="prev">'+esc(who+previewOf(m))+'</div></div>'+
+        '<div class="right"><div class="time">'+timeOf(m)+'</div></div></div>';
+    });
+  }
+  box.innerHTML+='<div class="bigline"></div><div class="sechead">🎮 Игры 2026 — главные релизы</div>';
+  GAMES_2026.forEach(function(s){
+    box.innerHTML+='<div class="mrow">'+
+      '<span class="avatar" style="background:hsl('+hueOf(s[0])+',62%,52%)">🎮</span>'+
+      '<div class="mid"><div class="name">'+esc(s[0])+'</div>'+
+      '<div class="pidline">'+esc(s[1])+' · '+esc(s[2])+'</div></div></div>';
+  });
+  box.innerHTML+='<div class="bigline"></div><div class="sechead">🔥 О чём говорят сейчас</div>';
+  HOT_2026.forEach(function(s){
+    box.innerHTML+='<div class="mrow">'+
+      '<span class="avatar" style="background:hsl('+hueOf(s[0])+',62%,52%)">🔥</span>'+
+      '<div class="mid"><div class="name">'+esc(s[0])+'</div>'+
+      '<div class="pidline">'+esc(s[1])+'</div></div></div>';
+  });
+  box.innerHTML+='<div class="bigline"></div><div class="sechead">🎬 Кино и аниме — 2026</div>';
+  CINEMA_2026.forEach(function(s){
+    box.innerHTML+='<div class="mrow">'+
+      '<span class="avatar" style="background:hsl('+hueOf(s[0])+',62%,52%)">🎬</span>'+
+      '<div class="mid"><div class="name">'+esc(s[0])+'</div>'+
+      '<div class="pidline">'+esc(s[1])+'</div></div></div>';
+  });
+}
+function feedPass(m){
+  if(!m||!m.text)return false;
+  var t=m.text.replace(/\s/g,'');
+  if(t.length<=25)return false;
+  return t.indexOf('18+')<0&&t.indexOf('16+')<0;
+}
+function ratingOf(t){
+  if(!t)return '';
+  if(t.indexOf('18+')>=0)return '18+';
+  if(t.indexOf('16+')>=0)return '16+';
+  return '';
+}
+function blockChannel(i){
+  var c=chatOf(adminRows[i]);if(!c)return;
+  c.blocked=true;c.pending=false;save('gpk_chats',chats);
+  renderFeed();
+}
+function unblockChannel(i){
+  var c=chatOf(adminRows[i]);if(!c)return;
+  c.blocked=false;save('gpk_chats',chats);
+  renderFeed();
+}
+function approveChannel(i){
+  var c=chatOf(pendingRows[i]);if(!c)return;
+  c.pending=false;c.confirmed=true;save('gpk_chats',chats);
+  renderFeed();
+}
+function rejectChannel(i){
+  var c=chatOf(pendingRows[i]);if(!c)return;
+  c.pending=false;save('gpk_chats',chats);
+  renderFeed();
+}
+
+function showCreate(type){
+  document.getElementById('newMenu').classList.add('hidden');
+  document.getElementById('createTitle').textContent=type==='chat'?'Новый чат':'Новый канал';
+  document.getElementById('createTitle').dataset.type=type;
+  document.getElementById('newName').value='';
+  createPool=contactsOf(cur).filter(function(u){return !iBlocked(u)});
+  document.getElementById('memberSearch').value='';
+  filterMemberList('create');
+  document.getElementById('createForm').classList.remove('hidden');
+}
+function memberLabel(u,i,kind){
+  var rec=users[u]||{nick:u,pid:''};
+  var checked='';
+  if(kind==='edit'){
+    var cc=chatOf(editId);
+    if(cc&&(cc.members||[]).indexOf(u)>=0)checked=' checked';
+  }
+  var extra=kind==='edit'?' <button class="btn gray" style="padding:4px 10px;margin:0;font-size:12px" onclick="msgMember('+i+')">💬 Написать</button>':'';
+  return '<label class="checkline"><input type="checkbox" value="'+i+'"'+checked+'> '+esc(rec.nick||u)+adminBadge(u)+'<span class="pidline">'+esc(rec.pid||'')+'</span>'+extra+'</label>';
+}
+function filterMemberList(kind){
+  var isEdit=kind==='edit';
+  var pool=isEdit?editPool:createPool;
+  var box=document.getElementById(isEdit?'editChecks':'memberChecks');
+  var q=(document.getElementById(isEdit?'editSearch':'memberSearch').value||'').trim().toLowerCase();
+  box.innerHTML='';
+  var shown=0;
+  pool.forEach(function(u,i){
+    var rec=users[u]||{nick:u,pid:''};
+    var hay=((rec.nick||u)+' '+(rec.pid||'')).toLowerCase();
+    if(q&&hay.indexOf(q)<0)return;
+    box.innerHTML+=memberLabel(u,i,kind);
+    shown++;
+  });
+  if(!pool.length){
+    box.innerHTML='<div class="note">'+(isEdit?'Пока некого добавить.':'Пока нет контактов. Откройте вкладку «Контакты», добавьте людей — без них чат не собрать.')+'</div>';
+  }else if(!shown){
+    box.innerHTML='<div class="note">Никого не нашлось по запросу «'+esc(q)+'».</div>';
+  }
+}
+function closeOverlay(id){document.getElementById(id).classList.add('hidden')}
+function createItem(){
+  var type=document.getElementById('createTitle').dataset.type;
+  var name=document.getElementById('newName').value.trim();
+  if(!name){alert('Введите название');return}
+  var members=[cur];
+  Array.prototype.forEach.call(document.querySelectorAll('#memberChecks input:checked'),function(cb){
+    var u=createPool[parseInt(cb.value,10)];if(u&&members.indexOf(u)<0)members.push(u);
+  });
+  if(members.length<2){alert('Добавьте хотя бы одного человека из «Контактов»');return}
+  var item={id:Date.now(),type:type,name:name,creator:cur,members:members};
+  chats.push(item);msgs[item.id]=[];
+  save('gpk_chats',chats);save('gpk_msgs',msgs);
+  closeOverlay('createForm');
+  openChat(item.id);
+}
+
+function chatOf(id){var c=null;chats.forEach(function(x){if(x.id===id)c=x});return c}
+function openChat(id){
+  var c=chatOf(id);if(!c)return;
+  openId=id;
+  cancelReply();cancelEditMsg();
+  document.getElementById('chatView').classList.remove('hidden');
+  renderChatHead();renderMsgs();
+}
+function canWrite(c){
+  if(!c)return false;
+  if(c.type==='chat')return true;
+  if(c.type==='channel')return c.creator===cur;
+  if(c.type==='personal'){var o=otherMember(c);return !!o&&canPersonalChat(o)}
+  return false;
+}
+function renderChatHead(){
+  var c=chatOf(openId);if(!c)return;
+  var sub=c.type==='personal'?'Личный чат':'Участников: '+c.members.length;
+  document.getElementById('chatHeadMid').innerHTML='<div class="n1">'+esc(chatName(c))+'</div><div class="n2">'+esc(sub)+'</div>';
+  document.getElementById('chatEditBtn').classList.toggle('hidden',!(c.type!=='personal'&&c.creator===cur));
+  var w=canWrite(c);
+  document.getElementById('chatInputWrap').classList.toggle('hidden',!w);
+  var note=document.getElementById('chatNote');
+  if(w){note.classList.add('hidden')}
+  else{
+    var t='Писать может только создатель канала.';
+    if(c.type==='personal'){
+      var o=otherMember(c);
+      if(o&&iBlocked(o))t='Вы заблокировали этого пользователя. <button class="btn" onclick="unblockCurrent()">🔓 Разблокировать</button>';
+      else if(o&&blockedMe(o))t='Этот пользователь заблокировал вас';
+      else t='Чтобы переписываться, добавьте человека в контакты на вкладке «Контакты».';
+    }
+    note.innerHTML=t;
+    note.classList.remove('hidden');
+  }
+}
+function closeChat(){
+  openId=null;
+  document.getElementById('chatView').classList.add('hidden');
+  closeCtx();
+  renderChats();
+}
+
+function openEdit(){
+  var c=chatOf(openId);if(!c)return;
+  if(c.type==='personal')return;
+  if(c.creator!==cur){alert('Редактировать может только создатель.');return}
+  editId=c.id;
+  document.getElementById('editTitle').textContent='Редактировать '+(c.type==='chat'?'чат':'канал');
+  document.getElementById('editName').value=c.name;
+  document.getElementById('editPicPick').value='';
+  document.getElementById('editPicPrev').innerHTML=c.pic?'<img class="avatar lg" src="'+c.pic+'">':'<span class="avatar lg" style="background:#b0b0c0">'+(c.type==='channel'?'📣':'💬')+'</span>';
+  var pool=contactsOf(cur).filter(function(u){return !iBlocked(u)});
+  (c.members||[]).forEach(function(m){if(m!==cur&&pool.indexOf(m)<0)pool.push(m)});
+  editPool=pool;
+  document.getElementById('editSearch').value='';
+  filterMemberList('edit');
+  var bc=document.getElementById('btnConfirm');
+  if(bc){
+    if(c.type==='channel'){bc.classList.remove('hidden');bc.textContent=c.confirmed?'❌ Снять подтверждение':(c.pending?'⏳ Заявка отправлена':'✅ Подтвердить канал')}
+    else{bc.classList.add('hidden')}
+  }
+  document.getElementById('editForm').classList.remove('hidden');
+}
+function editPic(f){
+  if(!f)return;
+  if(!/^image\//.test(f.type)){alert('Это не картинка');return}
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var cv=document.createElement('canvas');cv.width=cv.height=128;
+      var s=Math.min(img.width,img.height);
+      cv.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+      var c=chatOf(editId);if(!c)return;
+      c.pic=cv.toDataURL('image/jpeg',0.8);
+      save('gpk_chats',chats);
+      document.getElementById('editPicPrev').innerHTML='<img class="avatar lg" src="'+c.pic+'">';
+      renderChatHead();
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+function msgMember(i){
+  var u=editPool[i];if(!u)return;
+  closeOverlay('editForm');
+  openPersonal(u);
+}
+function toggleConfirm(){
+  var c=chatOf(editId);if(!c||c.type!=='channel')return;
+  if(c.blocked){alert('Канал заблокирован админом. Заявку подать нельзя, пока админ его не разблокирует.');return}
+  if(c.confirmed){
+    c.confirmed=false;c.pending=false;save('gpk_chats',chats);
+    document.getElementById('btnConfirm').textContent='✅ Подтвердить канал';
+    return;
+  }
+  if(c.pending){alert('Заявка уже отправлена. Админ (ID GPK-9757) рассмотрит её в «Ленте».');return}
+  c.pending=true;save('gpk_chats',chats);
+  document.getElementById('btnConfirm').textContent='⏳ Заявка отправлена';
+  alert('Заявка отправлена. Админ (ID GPK-9757) рассмотрит её в «Ленте».');
+}
+function saveEdit(){
+  var c=chatOf(editId);if(!c)return;
+  var n=document.getElementById('editName').value.trim();
+  if(n)c.name=n;
+  var sel=[];
+  Array.prototype.forEach.call(document.querySelectorAll('#editChecks input:checked'),function(cb){
+    var u=editPool[parseInt(cb.value,10)];if(u&&sel.indexOf(u)<0)sel.push(u);
+  });
+  c.members=[cur].concat(sel);
+  save('gpk_chats',chats);
+  closeOverlay('editForm');
+  editId=null;
+  renderChatHead();renderMsgs();
+}
+function removeItem(id){
+  if(!confirm('Удалить?'))return;
+  chats=chats.filter(function(c){return c.id!==id});
+  delete msgs[id];
+  save('gpk_chats',chats);save('gpk_msgs',msgs);
+  editId=null;closeOverlay('editForm');
+  document.getElementById('chatView').classList.add('hidden');
+  openId=null;switchTab('chats');
+}
+
+var REACT=['👍','❤️','😂','🔥','😮','😢'];
+function replyTextOf(m){
+  if(!m)return '';
+  if(m.img)return '📷 Фото';
+  if(m.sticker)return 'Стикер '+m.sticker;
+  return m.text||'';
+}
+function msgContentHtml(m){
+  var h='';
+  if(m.replyTo)h+='<div class="quote">'+esc(nickOf(m.replyTo.from||''))+': '+esc(replyTextOf(m.replyTo))+'</div>';
+  if(m.fwd)h+='<div class="fwdline">↪ Переслано от '+esc(m.fwd)+'</div>';
+  if(m.img)h+='<img class="photo" src="'+m.img+'">';
+  if(m.sticker)h+='<span class="stk">'+m.sticker+'</span>';
+  if(m.text)h+='<div>'+esc(m.text).replace(/\n/g,'<br>')+'</div>';
+  if(m.edited)h+='<div class="editline">(изменено)</div>';
+  var rxs=m.reactions||{},chips='';
+  REACT.forEach(function(e){
+    var n=(rxs[e]||[]).length;
+    if(n)chips+='<span class="rxpill" onclick="event.stopPropagation();toggleReaction('+m._i+',\''+e+'\')">'+e+' '+n+'</span>';
+  });
+  if(chips)h+='<div class="rxrow">'+chips+'</div>';
+  return h;
+}
+function renderMsgs(){
+  var c=chatOf(openId);if(!c)return;
+  var box=document.getElementById('msgList');box.innerHTML='';
+  var list=msgs[openId]||[];
+  if(!list.length)box.innerHTML='<div class="empty">Нет сообщений. Напишите первым 🙂</div>';
+  list.forEach(function(m,i){
+    m._i=i;
+    var mine=m.from===cur;
+    var who=mine?'':'<span class="who">'+esc(nickOf(m.from))+adminBadge(m.from)+'</span>';
+    var av=mine?'':userAvatarHtml(m.from,'sm');
+    box.innerHTML+='<div class="mwrap '+(mine?'mine':'')+'">'+
+      (c.type==='personal'?'':av)+
+      '<div class="bubble" onclick="showCtx('+i+',event)">'+who+msgContentHtml(m)+
+      '<div class="meta">'+(m.edited?'изменено · ':'')+timeOf(m)+'</div></div></div>';
+  });
+  box.scrollTop=box.scrollHeight;
+  renderPinBar();
+}
+function onSend(){
+  if(editMsgIdx>=0){saveMsgEdit();return}
+  var c=chatOf(openId);
+  if(!c||!canWrite(c))return;
+  var inp=document.getElementById('msgText');
+  var t=inp.value.trim();
+  if(!t)return;
+  var m={from:cur,text:t,ts:Date.now()};
+  if(replyTarget){m.replyTo=replyTarget;cancelReply()}
+  if(!msgs[openId])msgs[openId]=[];
+  msgs[openId].push(m);save('gpk_msgs',msgs);
+  inp.value='';renderMsgs();
+}
+function showCtx(i,e){
+  if(e)e.stopPropagation();
+  var c=chatOf(openId);if(!c)return;
+  var m=(msgs[openId]||[])[i];if(!m)return;
+  closeCtx();
+  var menu=document.createElement('div');menu.id='ctx';menu.className='ctx';
+  var h='<div class="rxpick">';
+  REACT.forEach(function(em){h+='<button onclick="setReaction('+i+',\''+em+'\')">'+em+'</button>'});
+  h+='</div>';
+  h+='<button onclick="startReply('+i+')">↩ Ответить</button>';
+  if(m.from===cur&&!m.img&&!m.sticker)h+='<button onclick="startEditMsg('+i+')">✎ Изменить</button>';
+  h+='<button onclick="startForward('+i+')">↪ Переслать</button>';
+  if(c.type!=='personal'&&c.creator===cur){
+    h+=c.pin?'<button onclick="unpinMsg()">📌 Открепить</button>':'<button onclick="pinMsg('+i+')">📌 Закрепить</button>';
+  }
+  if(m.from===cur)h+='<button class="red" onclick="delMsg('+i+')">🗑 Удалить</button>';
+  menu.innerHTML=h;
+  document.body.appendChild(menu);
+  var x=e?e.clientX:60,y=e?e.clientY:60;
+  menu.style.left=Math.min(x,window.innerWidth-menu.offsetWidth-8)+'px';
+  menu.style.top=Math.min(y,window.innerHeight-menu.offsetHeight-8)+'px';
+}
+function closeCtx(){var c=document.getElementById('ctx');if(c)c.remove()}
+function setReaction(i,em){
+  var m=(msgs[openId]||[])[i];if(!m)return;
+  m.reactions=m.reactions||{};
+  var arr=m.reactions[em]||[];
+  var p=arr.indexOf(cur);
+  if(p>=0)arr.splice(p,1);else arr.push(cur);
+  if(arr.length)m.reactions[em]=arr;else delete m.reactions[em];
+  save('gpk_msgs',msgs);closeCtx();renderMsgs();
+}
+function toggleReaction(i,em){setReaction(i,em)}
+function startReply(i){
+  var m=(msgs[openId]||[])[i];if(!m)return;
+  replyTarget={from:m.from,text:m.text,img:!!m.img,sticker:m.sticker};
+  document.getElementById('replyText').innerHTML='Ответ <b>'+esc(nickOf(m.from))+'</b>: '+esc(replyTextOf(m));
+  document.getElementById('replyBar').classList.remove('hidden');
+  closeCtx();document.getElementById('msgText').focus();
+}
+function cancelReply(){replyTarget=null;document.getElementById('replyBar').classList.add('hidden')}
+function startEditMsg(i){
+  var m=(msgs[openId]||[])[i];if(!m)return;
+  editMsgIdx=i;
+  document.getElementById('msgText').value=m.text||'';
+  document.getElementById('editBar').classList.remove('hidden');
+  closeCtx();document.getElementById('msgText').focus();
+}
+function cancelEditMsg(){editMsgIdx=-1;document.getElementById('msgText').value='';document.getElementById('editBar').classList.add('hidden')}
+function saveMsgEdit(){
+  var c=chatOf(openId);
+  if(!c||!canWrite(c)){cancelEditMsg();return}
+  var m=(msgs[openId]||[])[editMsgIdx];if(!m)return;
+  var t=document.getElementById('msgText').value.trim();
+  if(!t)return;
+  m.text=t;m.edited=true;
+  save('gpk_msgs',msgs);cancelEditMsg();renderMsgs();
+}
+function delMsg(i){
+  if(!confirm('Удалить сообщение?'))return;
+  closeCtx();
+  var c=chatOf(openId);
+  var removed=(msgs[openId]||[]).splice(i,1)[0];
+  if(c&&c.pin&&removed){
+    var still=false;
+    (msgs[openId]||[]).forEach(function(mm){
+      if(mm.from===c.pin.from&&mm.text===c.pin.text&&!!mm.img===!!c.pin.img&&mm.sticker===c.pin.sticker)still=true;
+    });
+    if(!still){delete c.pin;save('gpk_chats',chats);renderPinBar()}
+  }
+  save('gpk_msgs',msgs);renderMsgs();
+}
+function pinMsg(i){
+  var c=chatOf(openId),m=(msgs[openId]||[])[i];
+  if(!c||!m)return;
+  c.pin={from:m.from,text:m.text,img:!!m.img,sticker:m.sticker};
+  save('gpk_chats',chats);closeCtx();renderPinBar();
+}
+function unpinMsg(){
+  var c=chatOf(openId);
+  if(!c)return;
+  delete c.pin;
+  save('gpk_chats',chats);closeCtx();renderPinBar();
+}
+function renderPinBar(){
+  var c=chatOf(openId);
+  var bar=document.getElementById('pinBar');
+  if(!c||!c.pin){bar.classList.add('hidden');return}
+  var t=c.pin.img?'📷 Фото':(c.pin.sticker?'Стикер '+c.pin.sticker:(c.pin.text||''));
+  bar.innerHTML='📌 <span class="pt"><b>'+esc(nickOf(c.pin.from))+'</b>: '+esc(t)+'</span>'+
+    (c.creator===cur?'<button class="act" onclick="unpinMsg()">✕</button>':'');
+  bar.classList.remove('hidden');
+}
+function startForward(i){
+  fwdIdx=i;
+  var box=document.getElementById('fwdList');box.innerHTML='';
+  var any=false;
+  chats.forEach(function(c){
+    if(c.id===openId||(c.members||[]).indexOf(cur)<0)return;
+    if(c.type==='personal'){var o=otherMember(c);if(!o||!canPersonalChat(o))return}
+    any=true;
+    box.innerHTML+='<div class="crow" onclick="doForward('+c.id+')">'+chatAvatarHtml(c,'sm')+
+      '<div class="mid"><div class="name">'+esc(chatName(c))+'</div></div></div>';
+  });
+  if(!any)box.innerHTML='<div class="empty">Нет других чатов</div>';
+  document.getElementById('fwdOverlay').classList.remove('hidden');
+}
+function doForward(id){
+  var src=(msgs[openId]||[])[fwdIdx];
+  var c=chatOf(id);
+  if(!src||!c)return;
+  if(!canWrite(c)){alert('В этот чат написать нельзя');return}
+  msgs[id].push({from:cur,text:src.text,img:src.img,sticker:src.sticker,fwd:nickOf(src.from),ts:Date.now()});
+  save('gpk_msgs',msgs);
+  closeOverlay('fwdOverlay');
+  if(id===openId)renderMsgs();
+}
+
+function sendPhoto(f){
+  if(!f)return;
+  var c=chatOf(openId);
+  if(!c||!canWrite(c)){alert('В этот чат написать нельзя');return}
+  if(!/^image\//.test(f.type)){alert('Это не картинка');return}
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var k=Math.min(1,800/Math.max(img.width,img.height));
+      var cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      try{
+        var m={from:cur,text:'',img:cv.toDataURL('image/jpeg',0.7),ts:Date.now()};
+        if(replyTarget){m.replyTo=replyTarget;cancelReply()}
+        if(!msgs[openId])msgs[openId]=[];
+        msgs[openId].push(m);save('gpk_msgs',msgs);renderMsgs();
+      }catch(e){alert('Память переполнена — удалите старые сообщения или фото')}
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+function toggleStickers(){
+  var p=document.getElementById('stickerPanel');
+  p.style.display=(p.style.display==='flex')?'none':'flex';
+}
+(function(){
+  var p=document.getElementById('stickerPanel');
+  ['😀','😂','😍','🥳','😎','😭','👍','🔥','❤️','🎉','🐱','🐶','🍕','⚽','⚡','🌟'].forEach(function(s){
+    var b=document.createElement('button');
+    b.textContent=s;
+    b.onclick=function(){
+      var c=chatOf(openId);
+      if(!c||!canWrite(c)){alert('В этот чат написать нельзя');return}
+      toggleStickers();
+      var m={from:cur,text:'',sticker:s,ts:Date.now()};
+      if(replyTarget){m.replyTo=replyTarget;cancelReply()}
+      if(!msgs[openId])msgs[openId]=[];
+      msgs[openId].push(m);save('gpk_msgs',msgs);renderMsgs();
+    };
+    p.appendChild(b);
+  });
+})();
+
+function renderContacts(){
+  if(!cur)return;
+  var box=document.getElementById('contactList');box.innerHTML='';
+  var mine=contactsOf(cur).slice();
+  myRows=mine;
+  var h='<h3>Мои контакты</h3>';
+  if(!mine.length){
+    h+='<div class="empty">Пока ни одного контакта. Добавьте людей в разделе «Найти людей» ниже — и только тогда появятся чаты.</div>';
+  }else{
+    mine.forEach(function(u,i){
+      var rec=users[u]||{nick:u,pid:''};
+      var blk=iBlocked(u);
+      var btns='';
+      if(blk){
+        btns='<button class="btn gray" onclick="unblockUser('+i+')">🔓 Разблок.</button><span class="tag red">заблокирован</span>';
+      }else if(blockedMe(u)){
+        btns='<span class="tag red">заблокировал вас</span>';
+      }else{
+        btns='<button class="btn" onclick="openPersonalByIdx('+i+')">💬 Чат</button><button class="btn gray" onclick="blockUser('+i+')">🔒 Заблок.</button>';
+      }
+      h+='<div class="mrow">'+userAvatarHtml(u,'')+
+        '<div class="mid"><div class="name">'+esc(rec.nick)+adminBadge(u)+'</div><div class="pidline">'+esc(rec.pid||'')+'</div></div>'+
+        btns+'</div>';
+    });
+  }
+  h+='<h3 style="margin-top:16px">Найти людей</h3>';
+  var others=Object.keys(users).filter(function(u){return u!==cur&&contactsOf(cur).indexOf(u)<0});
+  findRows=others;
+  if(!others.length)h+='<div class="empty">Больше никого нет. Пусть друзья зарегистрируются!</div>';
+  others.forEach(function(u,i){
+    var rec=users[u]||{nick:u,pid:''};
+    h+='<div class="mrow">'+userAvatarHtml(u,'')+
+      '<div class="mid"><div class="name">'+esc(rec.nick)+adminBadge(u)+'</div><div class="pidline">'+esc(rec.pid||'')+'</div></div>'+
+      '<button class="btn gray" onclick="blockFind('+i+')">🔒 Заблокировать</button>'+
+      '<button class="btn" onclick="addContact('+i+')">＋ В контакты</button></div>';
+  });
+  box.innerHTML=h;
+}
+function addContact(i){
+  var u=findRows[i];if(!u)return;
+  if(contactsOf(cur).indexOf(u)<0)contactsOf(cur).push(u);
+  save('gpk_users',users);renderContacts();
+}
+function blockFind(i){
+  var u=findRows[i];if(!u)return;
+  if(contactsOf(cur).indexOf(u)<0)contactsOf(cur).push(u);
+  if(blockedOf(cur).indexOf(u)<0)blockedOf(cur).push(u);
+  save('gpk_users',users);renderContacts();
+}
+function blockUser(i){
+  var u=myRows[i];if(!u)return;
+  if(blockedOf(cur).indexOf(u)<0)blockedOf(cur).push(u);
+  save('gpk_users',users);renderContacts();
+}
+function unblockUser(i){
+  var u=myRows[i];if(!u)return;
+  var b=blockedOf(cur),p=b.indexOf(u);
+  if(p>=0)b.splice(p,1);
+  save('gpk_users',users);renderContacts();
+}
+function unblockCurrent(){
+  var c=chatOf(openId);if(!c||c.type!=='personal')return;
+  var o=otherMember(c);if(!o)return;
+  var b=blockedOf(cur),p=b.indexOf(o);
+  if(p>=0)b.splice(p,1);
+  save('gpk_users',users);renderChatHead();renderContacts();
+}
+function personalChatWith(u){
+  var found=null;
+  chats.forEach(function(c){
+    if(c.type==='personal'&&(c.members||[]).indexOf(u)>=0&&(c.members||[]).indexOf(cur)>=0)found=c;
+  });
+  return found;
+}
+function openPersonalByIdx(i){
+  var u=myRows[i];if(!u)return;
+  var found=personalChatWith(u);
+  if(!found&&!canPersonalChat(u)){alert('Этот пользователь заблокирован');return}
+  openPersonal(u);
+}
+function openPersonal(u){
+  var found=personalChatWith(u);
+  if(!found){
+    if(!canPersonalChat(u)){alert('Этот пользователь заблокирован');return}
+    found={id:Date.now(),type:'personal',name:nickOf(u),creator:null,members:[cur,u]};
+    chats.push(found);msgs[found.id]=[];
+    save('gpk_chats',chats);save('gpk_msgs',msgs);
+  }
+  switchTab('chats');openChat(found.id);
+}
+
+function renderProfile(){
+  var box=document.getElementById('viewprofile');
+  if(!cur||!users[cur])return;
+  var u=users[cur];
+  var av=u.avatar?'<img class="avatar lg" src="'+u.avatar+'">':'<span class="avatar lg" style="background:hsl('+hueOf(u.nick)+',62%,52%)">'+esc(u.nick.charAt(0).toUpperCase())+'</span>';
+  var h='<div class="pagecard" style="text-align:center">'+av+
+    '<h3 style="margin:8px 0 2px">'+esc(u.nick)+adminBadge(cur)+'</h3><div class="pidline">ID: <b>'+esc(u.pid)+'</b></div>'+
+    '<div class="pidline">Контактов: <b>'+contactsOf(cur).length+'</b></div></div>';
+  h+='<div class="pagecard"><h3>🔄 Сменить аккаунт</h3>';
+  switchRows=Object.keys(users).filter(function(a){return a!==cur});
+  if(!switchRows.length)h+='<div class="note">Других аккаунтов пока нет. Нажмите «Выйти», создайте второй аккаунт — и он появится здесь для быстрого перехода.</div>';
+  switchRows.forEach(function(a,i){
+    h+='<div class="mrow">'+userAvatarHtml(a,'sm')+
+      '<div class="mid"><div class="name">'+esc(users[a].nick||a)+adminBadge(a)+'</div>'+
+      '<div class="pidline">'+esc(users[a].pid||'')+'</div></div>'+
+      '<button class="btn" onclick="switchAccount('+i+')">Войти</button></div>';
+  });
+  h+='<button class="btn wide" onclick="logout()">＋ Войти в другой аккаунт</button></div>';
+  h+='<div class="pagecard"><h3>Настройки профиля</h3>'+
+    '<input id="nickInput" placeholder="Новый ник" value="'+esc(u.nick)+'">'+
+    '<button class="btn" onclick="saveNick()">Сохранить ник</button><br>'+
+    '<input type="file" id="avPick" accept="image/*" style="display:none" onchange="pickAvatar(this.files[0])">'+
+    '<button class="btn" onclick="document.getElementById(\'avPick\').click()">Сменить аватарку</button></div>';
+  h+='<div class="pagecard"><h3>🛡 Права админа</h3>';
+  if(isAdmin()){
+    h+='<div class="pidline">У этого аккаунта права админа: заявки в «Ленте», подтверждение и блокировка каналов.</div>';
+  }else{
+    h+='<input id="adminIdInput" placeholder="Введите ID админа">'+
+      '<button class="btn" onclick="grantAdmin()">Стать админом</button>'+
+      '<p style="font-size:12px;color:#888;margin:6px 0 0">Впишите ID GPK-9757 — и аккаунт станет админским.</p>';
+  }
+  h+='</div>';
+  h+='<div class="pagecard"><h3>Оформление</h3><p style="font-size:13px;color:#888;margin:2px 0">Тема:</p>';
+  var thNow=u.theme||'orange';
+  Object.keys(THEMES).forEach(function(t){
+    h+='<button class="btn" style="'+(thNow!==t?'opacity:.55':'')+'" onclick="setTheme(\''+t+'\')">'+THEMES[t].label+'</button>';
+  });
+  var mdNow=u.mode||'light';
+  h+='<p style="font-size:13px;color:#888;margin:10px 0 2px">Режим:</p>'+
+    '<button class="btn" style="'+(mdNow!=='light'?'opacity:.55':'')+'" onclick="setMode(\'light\')">☀️ Светлый</button>'+
+    '<button class="btn" style="'+(mdNow!=='dark'?'opacity:.55':'')+'" onclick="setMode(\'dark\')">🌙 Тёмный</button></div>';
+  h+='<div class="pagecard"><h3>🔒 Пароль</h3>';
+  if(u.pass)h+='<input id="oldPass" type="password" placeholder="Текущий пароль"><br>';
+  h+='<input id="newPass" type="password" placeholder="Новый пароль (минимум 4 символа)">'+
+    '<button class="btn" onclick="changePass()">'+(u.pass?'Сменить пароль':'Установить пароль')+'</button></div>';
+  h+='<div class="pagecard"><h3>🔐 Защита почтой</h3>';
+  if(u.email){
+    h+='<div class="pidline">Почта: <b>'+esc(u.email)+'</b></div>'+
+      '<button class="btn" style="background:#e53935" onclick="unbindMail()">🔓 Отвязать почту</button>';
+  }else{
+    h+='<input id="mailInput" placeholder="Ваша почта">'+
+      '<button class="btn" onclick="bindMail()">🔐 Привязать почту</button><br>'+
+      '<input id="mailCode" placeholder="Код из письма">'+
+      '<button class="btn" onclick="confirmMail()">Подтвердить код</button>'+
+      '<p style="font-size:12px;color:#888;margin:6px 0 0">Привязанная почта — дополнительная защита. Код отправляется только при привязке, вход остаётся по паролю.</p>';
+  }
+  h+='</div>';
+  h+='<div class="pagecard"><button class="btn wide" style="background:#e53935" onclick="logout()">Выйти</button></div>';
+  box.innerHTML=h;
+}
+function saveNick(){
+  var v=document.getElementById('nickInput').value.trim();
+  if(!v){alert('Введите ник');return}
+  users[cur].nick=v;save('gpk_users',users);applyTheme();renderProfile();renderChats();
+}
+function pickAvatar(f){
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var cv=document.createElement('canvas');cv.width=cv.height=128;
+      var s=Math.min(img.width,img.height);
+      cv.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);
+      try{users[cur].avatar=cv.toDataURL('image/jpeg',0.8);save('gpk_users',users);renderProfile()}
+      catch(e){alert('Память переполнена — удалите старые фото')}
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+function changePass(){
+  var u=users[cur];
+  if(u.pass){
+    var op=document.getElementById('oldPass').value;
+    if(hashP(op)!==u.pass){alert('Текущий пароль неверный');return}
+  }
+  var np=document.getElementById('newPass').value;
+  if(!np||np.length<4){alert('Новый пароль — минимум 4 символа.');return}
+  u.pass=hashP(np);save('gpk_users',users);
+  renderProfile();alert('Пароль обновлён');
+}
+window.gpkMailSent=function(r){
+  if(r==='ok')alert('Код отправлен. Проверьте почту (и папку «Спам»).');
+  else alert('Сервер не смог отправить письмо. Проверьте почту и попробуйте ещё раз.');
+};
+window.gpkMailCheck=function(r){
+  var em=window.gpkMailPend;window.gpkMailPend='';
+  if(r==='ok'&&em){
+    var taken=null;
+    Object.keys(users).forEach(function(n){if(n!==cur&&users[n].email===em)taken=n});
+    if(taken){alert('Эта почта уже привязана к другому аккаунту.');return}
+    users[cur].email=em;save('gpk_users',users);
+    renderProfile();alert('Почта привязана');
+  }else{alert('Неверный код. Возьмите код из самого последнего письма.')}
+};
+function bindMail(){
+  var em=(document.getElementById('mailInput').value||'').trim();
+  if(!em||em.indexOf('@')<1){alert('Введите почту');return}
+  window.gpkMailPend=em;
+  gpkJsonp({s:'gpk2026',email:em,action:'send'},'gpkMailSent');
+}
+function confirmMail(){
+  var c=(document.getElementById('mailCode').value||'').trim();
+  if(!c)return;
+  if(!window.gpkMailPend){alert('Сначала нажмите «Привязать почту»');return}
+  gpkJsonp({s:'gpk2026',email:window.gpkMailPend,action:'check',code:c},'gpkMailCheck');
+}
+function unbindMail(){
+  if(!confirm('Отвязать почту? Вход останется по паролю.'))return;
+  delete users[cur].email;save('gpk_users',users);renderProfile();
+}
+
+if(cur&&users[cur]){showMain()}else{applyTheme()}
+</script>
+</body>
+</html>
