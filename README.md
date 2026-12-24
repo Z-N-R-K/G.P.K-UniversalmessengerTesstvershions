@@ -1,3 +1,5 @@
+![Г.П.К](fon.svg)
+<style>
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
   <defs>
@@ -17,3 +19,4 @@
   <text x="600" y="145" font-family="Arial, sans-serif" font-size="50" font-weight="bold" fill="#ffffff" text-anchor="middle">Г.П.К универсальный мессенджер</text>
   <text x="600" y="200" font-family="Arial, sans-serif" font-size="25" fill="#ffcc99" text-anchor="middle">Г.П.К у.м.t.v. от команды Z.N.R.K</text>
 </svg>
+</style>
