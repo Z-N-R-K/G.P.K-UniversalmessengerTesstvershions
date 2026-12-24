@@ -335,12 +335,6 @@ function doRegister(){
 var switchRows=[];
 function isAdminName(u){return !!users[u]&&users[u].pid==='GPK-9757'}
 function adminBadge(u){return isAdminName(u)?' <span class="tag red">Админ</span>':''}
-function grantAdmin(){
-  var v=(document.getElementById('adminIdInput').value||'').trim();
-  if(v!=='GPK-9757'){alert('Неверный ID админа. Права не выданы.');return}
-  users[cur].pid='GPK-9757';save('gpk_users',users);
-  renderProfile();alert('Права админа получены — открой «Ленту»');
-}
 function switchAccount(i){
   var name=switchRows[i];if(!name)return;
   var u=users[name];
@@ -825,10 +819,10 @@ function toggleConfirm(){
     document.getElementById('btnConfirm').textContent='✅ Подтвердить канал';
     return;
   }
-  if(c.pending){alert('Заявка уже отправлена. Админ (ID GPK-9757) рассмотрит её в «Ленте».');return}
+  if(c.pending){alert('Заявка уже отправлена. Админ рассмотрит её в «Ленте».');return}
   c.pending=true;save('gpk_chats',chats);
   document.getElementById('btnConfirm').textContent='⏳ Заявка отправлена';
-  alert('Заявка отправлена. Админ (ID GPK-9757) рассмотрит её в «Ленте».');
+  alert('Заявка отправлена. Админ рассмотрит её в «Ленте».');
 }
 function saveEdit(){
   var c=chatOf(editId);if(!c)return;
@@ -1186,15 +1180,6 @@ function renderProfile(){
     '<button class="btn" onclick="saveNick()">Сохранить ник</button><br>'+
     '<input type="file" id="avPick" accept="image/*" style="display:none" onchange="pickAvatar(this.files[0])">'+
     '<button class="btn" onclick="document.getElementById(\'avPick\').click()">Сменить аватарку</button></div>';
-  h+='<div class="pagecard"><h3>🛡 Права админа</h3>';
-  if(isAdmin()){
-    h+='<div class="pidline">У этого аккаунта права админа: заявки в «Ленте», подтверждение и блокировка каналов.</div>';
-  }else{
-    h+='<input id="adminIdInput" placeholder="Введите ID админа">'+
-      '<button class="btn" onclick="grantAdmin()">Стать админом</button>'+
-      '<p style="font-size:12px;color:#888;margin:6px 0 0">Впишите ID GPK-9757 — и аккаунт станет админским.</p>';
-  }
-  h+='</div>';
   h+='<div class="pagecard"><h3>Оформление</h3><p style="font-size:13px;color:#888;margin:2px 0">Тема:</p>';
   var thNow=u.theme||'orange';
   Object.keys(THEMES).forEach(function(t){
