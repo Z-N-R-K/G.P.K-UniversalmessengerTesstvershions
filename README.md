@@ -31,8 +31,8 @@
 
 ## Приложение (Войти|Скачать)
 
-- Веб‑приложение:[Открыть](https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbxvcnhIBknIQvNIWi39xv4n8FeCnuvA4ItWozbYUqboWlmY6gm5OvBCorm2lOdf3iW58g/exec)
-https://script.google.com/macros/s/AKfycbxvcnhIBknIQvNIWi39xv4n8FeCnuvA4ItWozbYUqboWlmY6gm5OvBCorm2lOdf3iW58g/exec
+Веб-приложение:Веб-приложение: <a href="https://script.google.com/macros/s/AKfycbxvcnhlBknlQvNIWi39xv4n8FeCnuvA4ltWozbYUqboWImY6gm5OvBCorm2lOdf3iW58g/exec">Открыть</a>
+
 - Приложение:Скоро...                                                                                                     
 Android:Скоро...
 Windows:Скоро...
