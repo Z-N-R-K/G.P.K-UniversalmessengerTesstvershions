@@ -31,7 +31,7 @@
 
 ## Приложение (Войти|Скачать)
 
-- Веб‑приложение:[Открыть Г.П.К мессенджер](https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbxvcnhIBknIQvNIWi39xv4n8FeCnuvA4ItWozbYUqboWlmY6gm5OvBCorm2lOdf3iW58g/exec)
+- Веб‑приложение:[Открыть](https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbxvcnhIBknIQvNIWi39xv4n8FeCnuvA4ItWozbYUqboWlmY6gm5OvBCorm2lOdf3iW58g/exec)
 https://script.google.com/macros/s/AKfycbxvcnhIBknIQvNIWi39xv4n8FeCnuvA4ItWozbYUqboWlmY6gm5OvBCorm2lOdf3iW58g/exec
 - Приложение:Скоро...                                                                                                     
 Android:Скоро...
