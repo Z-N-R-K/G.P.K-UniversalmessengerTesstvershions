@@ -31,7 +31,7 @@
 
 ## Приложение (Войти|Скачать)
 
-Веб-приложение:Веб-приложение: <a href="https://script.google.com/macros/s/AKfycbxvcnhlBknlQvNIWi39xv4n8FeCnuvA4ltWozbYUqboWImY6gm5OvBCorm2lOdf3iW58g/exec">Открыть</a>
+- Веб-приложение:<a href="https://script.google.com/macros/s/AKfycbxvcnhlBknlQvNIWi39xv4n8FeCnuvA4ltWozbYUqboWImY6gm5OvBCorm2lOdf3iW58g/exec">Открыть</a>
 
 - Приложение:Скоро...                                                                                                     
 Android:Скоро...
